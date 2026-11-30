@@ -27,7 +27,7 @@ Any other MCP client: a stdio server with that command.
 ## Use
 
 1. Start your app with hot reload from the project folder, e.g. `./gradlew hotRunAsync` (or `:desktop:hotRunAsync`).
-2. Call `use_project` with the project's absolute path. Pass `task` when the plugin is applied in a module: `{"path": "/work/my-app", "task": ":desktop:hotMcpServer"}`. The default is `hotMcpServer`.
+2. Call `use_project` with the project's absolute path. Pass `task` when the plugin is applied in a module: `{"path": "/work/my-app", "task": ":desktop:hotMcpServer"}`. The default is the task the proxy was started with (`--task` / `COMPOSE_HOT_RELOAD_TASK`), else `hotMcpServer`.
 3. Use the plugin's tools. `status` answers `{"connected": true, …}` once the app is up.
 
 Call `use_project` again to switch to another folder or worktree; the previous server is stopped.
@@ -44,7 +44,7 @@ Gradle runs a task named without a module path, like `hotMcpServer`, in every mo
 
 ## How it works
 
-- The tool list is `use_project` plus the plugin's tools remembered from the last run (`~/.cache/compose-hot-reload-proxy/tools.json`), so they are there before the server has started. A call that arrives while the starting project is still starting waits for it. With no project at all, a plugin tool answers "call use_project".
+- The tool list is `use_project` plus the plugin's tools remembered from the last run (`~/.cache/compose-hot-reload-proxy/tools.json`; a proxy started with another `--task` keeps its own file, e.g. `tools-desktop-agentWindowMcp.json` for `:desktop:agentWindowMcp`, so two registrations with different tasks don't overwrite each other's list), so they are there before the server has started. A call that arrives while the starting project is still starting waits for it. With no project at all, a plugin tool answers "call use_project".
 - `use_project` starts `./gradlew --no-daemon --quiet --console=plain <task>` in the folder, runs the MCP handshake with it, and reads its tools. When they differ from the remembered list, the proxy sends `notifications/tools/list_changed`, and the client fetches the list again.
 - The first start in a folder can take minutes (Gradle downloads and compiles); later starts take seconds. The proxy waits up to 10 minutes.
 - Gradle's and the server's own output go to the proxy's stderr.

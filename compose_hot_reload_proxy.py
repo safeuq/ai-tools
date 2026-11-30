@@ -16,6 +16,7 @@ import json
 import os
 import pathlib
 import queue
+import re
 import subprocess
 import sys
 import threading
@@ -44,9 +45,13 @@ USE_PROJECT_TOOL = {
 }
 
 
-def cache_file() -> pathlib.Path:
+def cache_file(task: str) -> pathlib.Path:
+    """The remembered tool list for proxies started with [task]: `tools.json` for the default task,
+    e.g. `tools-desktop-agentWindowMcp.json` for `:desktop:agentWindowMcp`, so two registrations
+    with different tasks don't overwrite each other's list."""
     cache_root = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
-    return pathlib.Path(cache_root) / "compose-hot-reload-proxy" / "tools.json"
+    name = "tools" if task == DEFAULT_TASK else "tools-" + "-".join(filter(None, re.split(r"[^A-Za-z0-9]+", task)))
+    return pathlib.Path(cache_root) / "compose-hot-reload-proxy" / f"{name}.json"
 
 
 def log(text: str) -> None:
@@ -155,14 +160,14 @@ class Proxy:
         self.startup_finished = threading.Event()
         if project is None:
             self.startup_finished.set()
-        self.child_tools = self.read_cached_tools()
+        self.child_tools = self.read_cached_tools(task)
 
     # Tool list -----------------------------------------------------------
 
     @staticmethod
-    def read_cached_tools() -> list:
+    def read_cached_tools(task: str) -> list:
         try:
-            return json.loads(cache_file().read_text())
+            return json.loads(cache_file(task).read_text())
         except (OSError, json.JSONDecodeError):
             return []
 
@@ -171,8 +176,8 @@ class Proxy:
             return
         self.child_tools = tools
         try:
-            cache_file().parent.mkdir(parents=True, exist_ok=True)
-            cache_file().write_text(json.dumps(tools))
+            cache_file(self.startup_task).parent.mkdir(parents=True, exist_ok=True)
+            cache_file(self.startup_task).write_text(json.dumps(tools))
         except OSError as cache_failure:
             log(f"could not write the tool cache: {cache_failure}")
         self.upstream.send({"jsonrpc": "2.0", "method": "notifications/tools/list_changed"})
@@ -266,7 +271,7 @@ class Proxy:
     def call_use_project(self, message: dict) -> None:
         arguments = message["params"].get("arguments") or {}
         try:
-            text = self.use_project(arguments.get("path", ""), arguments.get("task") or DEFAULT_TASK)
+            text = self.use_project(arguments.get("path", ""), arguments.get("task") or self.startup_task)
             self.upstream.reply(message["id"], {"content": [{"type": "text", "text": text}]})
         except Exception as use_project_failure:
             self.upstream.reply(message["id"], {

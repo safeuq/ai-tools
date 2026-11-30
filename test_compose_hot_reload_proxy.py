@@ -51,8 +51,8 @@ class ProxyTest(unittest.TestCase):
         self.environment = dict(os.environ, XDG_CACHE_HOME=str(root / "cache"))
         self.start_proxy(working_folder=str(root))
 
-    def start_proxy(self, working_folder):
-        self.proxy = subprocess.Popen([sys.executable, str(PROXY)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    def start_proxy(self, working_folder, *arguments):
+        self.proxy = subprocess.Popen([sys.executable, str(PROXY), *arguments], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                       stderr=subprocess.DEVNULL, text=True, bufsize=1, env=self.environment,
                                       cwd=working_folder)
         self.incoming = queue.Queue()
@@ -126,6 +126,23 @@ class ProxyTest(unittest.TestCase):
         missing, _ = self.call("use_project", {"path": self.projects[0] + "/nowhere"})
         self.assertTrue(missing["isError"])
         self.assertIn("no gradlew", missing["content"][0]["text"])
+
+    def test_a_proxy_started_with_another_task_keeps_its_own_tool_list(self):
+        self.initialize()
+        self.call("use_project", {"path": self.projects[0]})
+        self.proxy.stdin.close()
+        self.proxy.wait(timeout=10)
+
+        self.start_proxy(str(pathlib.Path(self.folder.name)), "--task", ":desktop:agentWindowMcp")
+        self.initialize()
+        self.assertEqual(self.tool_names(), ["use_project"])  # not the hotMcpServer proxy's list
+        answer, _ = self.call("use_project", {"path": self.projects[1]})  # the started task is the default
+        self.assertNotIn("isError", answer)
+        status, _ = self.call("status")
+        self.assertEqual(status["content"][0]["text"], f"{self.projects[1]} :desktop:agentWindowMcp")
+        cache = pathlib.Path(self.folder.name) / "cache" / "compose-hot-reload-proxy"
+        self.assertEqual(sorted(path.name for path in cache.iterdir()),
+                         ["tools-desktop-agentWindowMcp.json", "tools.json"])
 
 
 if __name__ == "__main__":
