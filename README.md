@@ -1,6 +1,6 @@
 # compose-hot-reload-proxy
 
-This repository is also a Claude Code plugin marketplace. Plugins: [android-mcp](plugins/android-mcp/README.md).
+This repository is also a Claude Code plugin marketplace. Plugins: `compose-hot-reload-proxy` (this page) and [android-mcp](plugins/android-mcp/README.md).
 
 The [Compose Hot Reload](https://github.com/JetBrains/compose-hot-reload) MCP server (`./gradlew hotMcpServer`) only sees the app started from the folder it runs in, so its documented `.mcp.json` entry works only when the MCP client was started inside that project.
 
@@ -16,7 +16,14 @@ Needs Python 3.9 or newer (standard library only; the macOS built-in `/usr/bin/p
 
 ## Register
 
-Claude Code:
+Claude Code, as a plugin:
+
+```sh
+claude plugin marketplace add safeuq/ai-tools
+claude plugin install compose-hot-reload-proxy@ai-tools
+```
+
+Or register the script yourself, e.g. to pass `--project` or `--task`:
 
 ```sh
 claude mcp add --scope user compose-hot-reload -- python3 /path/to/compose_hot_reload_proxy.py

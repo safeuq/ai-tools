@@ -1,0 +1,13 @@
+{
+  "name": "compose-hot-reload-proxy",
+  "version": "1.0.0",
+  "description": "Use the Compose Hot Reload MCP server from any folder: pick the project with use_project",
+  "author": { "name": "safeuq" },
+  "repository": "https://github.com/safeuq/ai-tools",
+  "mcpServers": {
+    "compose-hot-reload": {
+      "command": "python3",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/compose_hot_reload_proxy.py"]
+    }
+  }
+}
