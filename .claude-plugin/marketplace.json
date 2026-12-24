@@ -1,0 +1,17 @@
+{
+  "name": "ai-tools",
+  "owner": { "name": "safeuq" },
+  "description": "Tools for AI agents",
+  "plugins": [
+    {
+      "name": "android-mcp",
+      "source": "./plugins/android-mcp",
+      "description": "Control an Android phone and run learned app actions as single tool calls"
+    },
+    {
+      "name": "compose-hot-reload-proxy",
+      "source": "./plugins/compose-hot-reload-proxy",
+      "description": "Use the Compose Hot Reload MCP server from any folder: pick the project with use_project"
+    }
+  ]
+}
