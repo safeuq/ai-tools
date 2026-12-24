@@ -1,0 +1,29 @@
+{
+  "name": "android-mcp",
+  "version": "1.0.0",
+  "description": "Control an Android phone and run learned app actions as single tool calls",
+  "author": { "name": "safeuq" },
+  "repository": "https://github.com/safeuq/ai-tools",
+  "userConfig": {
+    "url": {
+      "type": "string",
+      "title": "Server URL",
+      "description": "Address of the MCP server on the phone, e.g. http://192.168.1.50:8080/mcp",
+      "required": true
+    },
+    "token": {
+      "type": "string",
+      "title": "Bearer token",
+      "description": "The token set in the Android app",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "mcpServers": {
+    "android-mcp": {
+      "type": "http",
+      "url": "${user_config.url}",
+      "headers": { "Authorization": "Bearer ${user_config.token}" }
+    }
+  }
+}
