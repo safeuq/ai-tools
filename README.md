@@ -2,6 +2,8 @@
 
 This repository is also a Claude Code plugin marketplace. Plugins: `compose-hot-reload-proxy` (this page) and [android-mcp](plugins/android-mcp/README.md).
 
+It also has a one-line [Claude Code installer for Termux](install-claude-termux.md).
+
 The [Compose Hot Reload](https://github.com/JetBrains/compose-hot-reload) MCP server (`./gradlew hotMcpServer`) only sees the app started from the folder it runs in, so its documented `.mcp.json` entry works only when the MCP client was started inside that project.
 
 This proxy is registered once and works from any folder. It adds one tool, `use_project`, which starts the documented command in the folder you name. Every other MCP message is passed through unchanged, so you get the plugin's own tools (`status`, `reload`, `take_screenshot`, `get_semantic_tree`, `click`, …).
